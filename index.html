@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="only light">
+<title>WebGIS Zona Bahaya Jalan Rusak – Tangerang</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lib/leaflet.css?v=3">
+<link rel="stylesheet" href="css/style.css?v=5">
+</head>
+<body>
+<div class="intro" id="intro">
+  <canvas id="introCanvas"></canvas>
+  <div class="glow" id="glow"></div>
+  <div class="introTeks">
+    <h1>Zona Bahaya Jalan Rusak</h1>
+    <p>WebGIS pemetaan dan pelaporan jalan rusak berbasis peta terbuka untuk Kabupaten dan Kota Tangerang. Informatika Lingkungan, Kelompok 4.</p>
+    <button class="btn mulai" id="btnMulai">Mulai presentasi</button>
+    <small>atau tekan Enter</small>
+  </div>
+</div>
+<div class="app" id="app">
+  <aside class="panel" id="panel">
+    <header class="head">
+      <h1>WebGIS Zona Bahaya Jalan Rusak</h1>
+      <p>Kabupaten dan Kota Tangerang · Kelompok 4 · Informatika Lingkungan</p>
+    </header>
+
+    <section class="sec">
+      <form id="cari" class="cari" role="search">
+        <input id="q" type="search" placeholder="Cari lokasi, mis. Pasar Kemis" aria-label="Cari lokasi" autocomplete="off">
+        <button type="submit" class="btn kecil">Cari</button>
+      </form>
+      <div class="wil" id="wilayah"></div>
+    </section>
+
+    <section class="sec cuaca">
+      <h2>Cuaca dan hujan</h2>
+      <div class="cuacaNow" id="cuacaNow">Memuat cuaca Tangerang...</div>
+      <div class="chips" id="hujanChips"></div>
+      <label class="sw"><input type="checkbox" id="naikHujan" checked> Hujan menaikkan risiko zona</label>
+      <p class="note" id="naikInfo"></p>
+      <p class="note">Cuaca nyata dari Open-Meteo. Pilih Ringan, Sedang, atau Lebat untuk simulasi saat demo.</p>
+    </section>
+
+    <section class="sec">
+      <h2>Zona bahaya</h2>
+      <div class="chips" id="chips"></div>
+      <div class="stats" id="stats"></div>
+      <div class="bars" id="bars" aria-hidden="true"></div>
+      <div class="donut"><canvas id="donat" role="img" aria-label="Grafik proporsi zona bahaya"></canvas></div>
+      <p class="note" id="sumber"></p>
+    </section>
+
+    <section class="sec lapor">
+      <h2>Lapor jalan rusak</h2>
+      <p class="coord" id="koord">Klik titik di peta, atau pakai lokasi Anda.</p>
+      <div class="row">
+        <button class="btn utama" id="btnLapor" disabled>Isi laporan</button>
+        <button class="btn kedua" id="btnGps">Lokasi saya</button>
+      </div>
+      <h3 class="sub">Untuk warga: lewat Google Form</h3>
+      <div class="row">
+        <button class="btn gform" id="btnForm">Buka Google Form</button>
+        <button class="btn kedua" id="btnQR">Kode QR</button>
+      </div>
+      <p class="note">Alur: laporan masuk, admin memverifikasi, lalu titik tampil berwarna di peta.</p>
+    </section>
+
+    <section class="sec daftar">
+      <h2>Daftar titik <span id="jumlah"></span></h2>
+      <ul id="daftar"></ul>
+    </section>
+
+    <footer class="foot">
+      <button class="btn kedua kecil" id="btnReset">Reset laporan demo</button>
+    </footer>
+  </aside>
+
+  <main class="mapwrap">
+    <button class="panelBtn" id="btnPanel" aria-expanded="true" aria-label="Sembunyikan panel" title="Sembunyikan panel (tekan P)"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="basemap" id="basemap"></div>
+    <div id="map" aria-label="Peta interaktif zona bahaya jalan rusak"></div>
+    <div class="tools">
+      <button class="btn tool" id="btnAlur">Alur sistem</button>
+      <button class="btn tool" id="btnMalam" aria-pressed="false">Mode malam</button>
+      <button class="btn tool" id="btnPanas" aria-pressed="false">Peta panas</button>
+      <button class="btn tool" id="btnTur">Mulai tur</button>
+      <button class="btn tool" id="btnPresentasi">Mode presentasi</button>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+  </main>
+</div>
+
+<dialog id="dlg">
+  <form method="dialog" id="frm">
+    <h2>Laporan jalan rusak</h2>
+    <p class="coord" id="dlgKoord"></p>
+    <label>Ruas jalan<input name="ruas" required placeholder="mis. Jl. Raya Cikupa"></label>
+    <label>Jenis kerusakan
+      <select name="jenis"><option>Lubang</option><option>Retakan</option><option>Aspal terkelupas</option><option>Genangan / drainase buruk</option><option>Permukaan bergelombang</option></select>
+    </label>
+    <label>Tingkat bahaya menurut pelapor
+      <select name="tingkat"><option value="hijau">Rendah (hijau)</option><option value="kuning">Sedang (kuning)</option><option value="merah">Tinggi (merah)</option></select>
+    </label>
+    <p class="note">Jangan memotret plat nomor atau wajah orang.</p>
+    <div class="row">
+      <button class="btn utama" value="simpan">Kirim laporan</button>
+      <button class="btn kedua" value="batal" formnovalidate>Batal</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlgAlur" class="lebar">
+  <form method="dialog">
+    <h2>Alur sistem pelaporan</h2>
+    <p class="note">Dari laporan warga sampai titik tampil di peta. Animasi berulang otomatis.</p>
+    <svg id="alurSvg" viewBox="0 0 900 200" role="img" aria-label="Diagram alur sistem: warga, Google Form, Google Sheets, admin, peta"></svg>
+    <div class="row"><button class="btn utama" value="ok">Tutup</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgQR">
+  <form method="dialog">
+    <h2>Lapor lewat Google Form</h2>
+    <p class="note">Arahkan kamera HP ke kode ini untuk membuka formulir laporan.</p>
+    <div id="qrBox" class="qr"></div>
+    <p class="note" id="qrLink"></p>
+    <div class="row"><button class="btn utama" value="ok">Tutup</button></div>
+  </form>
+</dialog>
+
+<script src="lib/leaflet.js"></script>
+<script src="lib/gsap.min.js"></script>
+<script src="lib/leaflet-heat.js"></script>
+<script src="lib/three.min.js"></script>
+<script src="lib/chart.umd.js"></script>
+<script src="lib/qrcode.js"></script>
+<script src="js/efek.js?v=5"></script>
+<script src="js/cuaca.js?v=5"></script>
+<script src="js/anim.js?v=5"></script>
+<script src="js/config.js?v=5"></script>
+<script src="js/app.js?v=5"></script>
+</body>
+</html>

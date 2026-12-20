@@ -1,0 +1,12 @@
+[
+ {"lat":-6.1705,"lng":106.5340,"tingkat":"merah","ruas":"Jl. Raya Pasar Kemis","jenis":"Lubang besar"},
+ {"lat":-6.1688,"lng":106.5392,"tingkat":"kuning","ruas":"Jl. Raya Pasar Kemis","jenis":"Retakan memanjang"},
+ {"lat":-6.2298,"lng":106.5135,"tingkat":"merah","ruas":"Jl. Raya Cikupa","jenis":"Lubang dan genangan"},
+ {"lat":-6.2255,"lng":106.5190,"tingkat":"kuning","ruas":"Jl. Raya Cikupa","jenis":"Permukaan bergelombang"},
+ {"lat":-6.2330,"lng":106.5730,"tingkat":"kuning","ruas":"Jl. Raya Bitung","jenis":"Retakan kulit buaya"},
+ {"lat":-6.2290,"lng":106.5790,"tingkat":"hijau","ruas":"Jl. Raya Bitung","jenis":"Retak rambut"},
+ {"lat":-6.1672,"lng":106.6335,"tingkat":"merah","ruas":"Jl. Daan Mogot","jenis":"Lubang di badan jalan"},
+ {"lat":-6.1710,"lng":106.6270,"tingkat":"kuning","ruas":"Jl. Daan Mogot","jenis":"Aspal terkelupas"},
+ {"lat":-6.3248,"lng":106.6368,"tingkat":"kuning","ruas":"Jl. Raya Cisauk","jenis":"Drainase buruk, genangan"},
+ {"lat":-6.3210,"lng":106.6310,"tingkat":"hijau","ruas":"Jl. Raya Cisauk","jenis":"Retak ringan"}
+]
