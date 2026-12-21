@@ -33,7 +33,7 @@ const Cuaca = (() => {
     rip = rip.filter(p => p.a > .02);
     rip.forEach(p => { ctx.strokeStyle = `rgba(220,235,250,${p.a})`; ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r, p.r * .4, 0, 0, 6.3); ctx.stroke(); p.r += .7; p.a *= .93; });
     if (level === 3 && !reduce) {
-      if (t > nextKilat) { kilat = 1; nextKilat = t + 3500 + Math.random() * 7000; }
+      if (t > nextKilat) { kilat = 1; nextKilat = t + 3500 + Math.random() * 7000; if (typeof Suara !== "undefined") Suara.petir(); }
       if (kilat > .03) { ctx.fillStyle = `rgba(255,255,255,${kilat * .55})`; ctx.fillRect(0, 0, W, H); kilat *= (kilat > .5 ? .9 : .84); if (kilat < .3 && kilat > .26) kilat = .8; }
     }
   }
@@ -43,6 +43,7 @@ const Cuaca = (() => {
     const berubah = baruLevel !== level;
     level = baruLevel;
     wrap().classList.toggle("mendung", level > 0);
+    if (typeof Suara !== "undefined") Suara.hujan(level);
     if (berubah) { sinkron(); ubah(); }
   }
   function chips() {

@@ -1,11 +1,11 @@
 "use strict";
 const WARNA = {merah:"#D64545", kuning:"#F2B705", hijau:"#2E8B57", menunggu:"#7C8790"};
-const NAMA = {merah:"Zona tinggi", kuning:"Zona sedang", hijau:"Zona rendah", menunggu:"Menunggu verifikasi"};
+const NAMA = {merah:"Zona Tinggi", kuning:"Zona Sedang", hijau:"Zona Rendah", menunggu:"Menunggu Verifikasi"};
 const KEY = "webgis-laporan-demo";
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-let contoh = [], sheet = [], lokal = [], filter = "semua", pos = null, pin = null, turTimer = null, turI = 0;
+let contoh = [], sheet = [], lokal = [], filter = "semua", pos = null, pin = null;
 try { lokal = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { lokal = []; }
 
 /* ---------- Peta ---------- */
@@ -43,28 +43,37 @@ function toast(t) {
 }
 
 /* ---------- Data ---------- */
-const semua = () => [...contoh, ...sheet, ...lokal];
+const semua = () => [...contoh, ...sheet, ...lokal.filter(d => d.status !== "tolak")];
 const NAIK = {hijau: "kuning", kuning: "merah", merah: "merah"};
 const kelas = d => d.status === "menunggu" ? "menunggu" : (Cuaca.naik() ? NAIK[d.tingkat] : d.tingkat);
 const simpan = () => localStorage.setItem(KEY, JSON.stringify(lokal));
 
-async function muat() {
-  try {
-    contoh = (await (await fetch("data/titik-contoh.json")).json()).map(d => ({...d, contoh: true}));
-  } catch (e) {
-    toast("Data contoh gagal dimuat. Buka lewat localhost, bukan klik dua kali file HTML.");
+let contohAsli = [], sinyal = "";
+async function muat(awal) {
+  if (awal) {
+    try { contohAsli = (await (await fetch("data/titik-contoh.json")).json()).map(d => ({...d, contoh: true})); }
+    catch (e) { toast("Data contoh gagal dimuat. Buka lewat localhost, bukan klik dua kali file HTML."); }
   }
+  let baru = [];
   if (CFG.SHEET_CSV) {
     try {
-      const rows = csv(await (await fetch(CFG.SHEET_CSV)).text());
+      const res = await fetch(CFG.SHEET_CSV, {cache: "no-store"});
+      if (!res.ok) throw new Error(res.status);
+      const rows = csv(await res.text());
       const h = rows.shift().map(x => x.trim().toLowerCase()), ix = k => h.indexOf(k);
-      sheet = rows.map(r => ({lat: parseFloat(r[ix("lat")]), lng: parseFloat(r[ix("lng")]), tingkat: (r[ix("tingkat")] || "").trim().toLowerCase(),
+      baru = rows.map(r => ({lat: parseFloat(r[ix("lat")]), lng: parseFloat(r[ix("lng")]), tingkat: (r[ix("tingkat")] || "").trim().toLowerCase(),
         ruas: r[ix("ruas")] || "Ruas belum diisi", jenis: r[ix("jenis")] || "-", status: (r[ix("status")] || "").trim().toLowerCase()}))
         .filter(d => !isNaN(d.lat) && !isNaN(d.lng) && WARNA[d.tingkat] && d.status === "valid");
-      if (sheet.length) contoh = [];
-    } catch (e) { toast("Data Google Sheets gagal dimuat. Memakai data contoh."); }
+    } catch (e) {
+      if (!awal) return;
+      toast("Data Google Sheets gagal dimuat. Memakai data contoh.");
+    }
   }
-  render();
+  const kunci = d => d.lat + "," + d.lng + "," + d.ruas, lama = new Set(sheet.map(kunci));
+  if (!awal && baru.some(d => !lama.has(kunci(d)))) { Suara.masuk(); toast("Ada laporan baru di peta."); }
+  sheet = baru; contoh = sheet.length ? [] : contohAsli;
+  const tanda = JSON.stringify([sheet, contoh.length]);
+  if (awal || tanda !== sinyal) { sinyal = tanda; render(); }
 }
 function csv(t) {
   const rows = []; let r = [], c = "", q = false;
@@ -85,7 +94,7 @@ function popupHtml(d) {
   const asal = d.contoh ? "Data contoh untuk demo" : d.status === "menunggu" ? "Laporan baru, belum diverifikasi" : "Laporan terverifikasi";
   return `<div class="popup"><b>${esc(d.ruas)}</b><div>Jenis: ${esc(d.jenis)}</div>
     <div><span class="tag" style="background:${WARNA[k]};color:${gelap}">${NAMA[k]}</span></div><div>${asal}</div>${naikTxt}
-    ${d.status === "menunggu" ? `<button data-verif="${esc(d.id)}">Verifikasi (admin)</button>` : ""}</div>`;
+    ${d.status === "menunggu" ? `<button data-verif="${esc(d.id)}">Verifikasi</button><button class="tolak" data-tolak="${esc(d.id)}">Tolak</button>` : ""}</div>`;
 }
 
 function render() {
@@ -102,10 +111,10 @@ function render() {
   });
   const total = data.length || 1;
   $("stats").innerHTML = ["merah", "kuning", "hijau", "menunggu"].map(k =>
-    `<div class="stat"><b style="color:${k === "kuning" ? "#9A7400" : WARNA[k]}">${n[k]}</b><span>${k === "menunggu" ? "Tunggu" : k[0].toUpperCase() + k.slice(1)}</span></div>`).join("");
+    `<div class="stat"><b style="color:${k === "kuning" ? "#9A7400" : WARNA[k]}">${n[k]}</b><span>${k === "menunggu" ? "Menunggu" : k[0].toUpperCase() + k.slice(1)}</span></div>`).join("");
   $("bars").innerHTML = ["merah", "kuning", "hijau", "menunggu"].map(k => `<div style="width:${n[k] / total * 100}%;background:${WARNA[k]}"></div>`).join("");
   $("naikInfo").textContent = Cuaca.naik() ? `${Cuaca.nama()}: ${naikN} titik naik satu tingkat risiko.` : "";
-  Efek.angka(); Efek.grafik(n); Efek.panas(tampil);
+  Efek.angka(); Efek.grafik(n);
   $("sumber").textContent = contoh.length ? "Menampilkan data contoh untuk demo, bukan hasil survei lapangan." : "Data dari laporan warga yang sudah diverifikasi admin.";
   $("jumlah").textContent = `(${tampil.length})`;
   $("daftar").innerHTML = tampil.map((d, i) => `<li><button data-i="${i}"><i style="background:${WARNA[kelas(d)]}"></i><span>${esc(d.ruas)}<small>${esc(d.jenis)}</small></span></button></li>`).join("");
@@ -126,11 +135,11 @@ $("wilayah").innerHTML = WILAYAH.map((w, i) => `<button data-w="${i}">${esc(w.na
 $("wilayah").onclick = e => { const b = e.target.closest("button"); if (b) { const w = WILAYAH[+b.dataset.w]; map.flyTo([w.lat, w.lng], w.z); } };
 
 map.on("popupopen", e => {
-  const b = e.popup.getElement().querySelector("[data-verif]");
-  if (b) b.onclick = () => {
-    const d = lokal.find(x => x.id === b.dataset.verif);
-    if (d) { d.status = "valid"; simpan(); map.closePopup(); render(); toast("Laporan diverifikasi. Titik tampil sesuai zona bahayanya."); }
-  };
+  const el = e.popup.getElement();
+  const pasang = (sel, atribut, st, pesan) => { const b = el.querySelector(sel); if (!b) return;
+    b.onclick = () => { const d = lokal.find(x => x.id === b.dataset[atribut]); if (d) { d.status = st; simpan(); map.closePopup(); render(); toast(pesan); Suara[st === "valid" ? "sukses" : "tolak"](); } }; };
+  pasang("[data-verif]", "verif", "valid", "Laporan diverifikasi. Titik tampil sesuai zona bahayanya.");
+  pasang("[data-tolak]", "tolak", "tolak", "Laporan ditolak dan dihapus dari peta.");
 });
 
 /* ---------- Pencarian ---------- */
@@ -146,6 +155,7 @@ $("cari").onsubmit = async e => {
 
 /* ---------- Lapor ---------- */
 function setPin(lat, lng, fly) {
+  Suara.pilih();
   pos = {lat: +lat.toFixed(6), lng: +lng.toFixed(6)};
   if (pin) pin.remove();
   pin = L.circleMarker([lat, lng], {radius: 12, color: "#0F3D2E", weight: 3, fillColor: "#fff", fillOpacity: 1}).addTo(map);
@@ -166,7 +176,7 @@ $("dlg").addEventListener("close", () => {
   const f = new FormData($("frm"));
   lokal.push({id: "L" + Date.now(), lat: pos.lat, lng: pos.lng, ruas: f.get("ruas"), jenis: f.get("jenis"), tingkat: f.get("tingkat"), status: "menunggu"});
   simpan(); render();
-  toast("Laporan terkirim. Status: menunggu verifikasi admin.");
+  Suara.sukses(); toast("Laporan terkirim. Status: menunggu verifikasi admin.");
 });
 
 /* ---------- Google Form untuk warga ---------- */
@@ -185,36 +195,9 @@ $("btnQR").onclick = () => {
   $("qrLink").textContent = pos ? "Koordinat titik yang dipilih ikut terisi otomatis." : "Pilih titik di peta dulu agar koordinat terisi otomatis.";
   $("dlgQR").showModal();
 };
-$("btnPanas").onclick = () => { const on = Efek.togglePanas(); $("btnPanas").classList.toggle("aktif", on); $("btnPanas").setAttribute("aria-pressed", on); };
 $("btnReset").onclick = () => { if (confirm("Hapus semua laporan demo di browser ini?")) { lokal = []; simpan(); render(); } };
 
-/* ---------- Tur dan mode presentasi ---------- */
-function langkahTur() {
-  const w = WILAYAH[1 + turI % (WILAYAH.length - 1)]; turI++;
-  map.flyTo([w.lat, w.lng], w.z);
-  const dekat = semua().filter(d => d.marker && map.distance([d.lat, d.lng], [w.lat, w.lng]) < 1500)[0];
-  if (dekat) setTimeout(() => dekat.marker.openPopup(), 1800);
-}
-function toggleTur() {
-  const b = $("btnTur");
-  if (turTimer) { clearInterval(turTimer); turTimer = null; b.textContent = "Mulai tur"; b.classList.remove("aktif"); return; }
-  filter = "semua"; chips(); render();
-  b.textContent = "Hentikan tur"; b.classList.add("aktif"); langkahTur();
-  turTimer = setInterval(langkahTur, CFG.TUR_MS);
-}
-$("btnTur").onclick = toggleTur;
-function presentasi(on) {
-  $("app").classList.toggle("presentasi", on);
-  $("btnPresentasi").textContent = on ? "Keluar presentasi" : "Mode presentasi";
-  setTimeout(() => map.invalidateSize(), 350);
-  if (on && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
-  if (!on && document.fullscreenElement) document.exitFullscreen();
-}
-$("btnPresentasi").onclick = () => presentasi(!$("app").classList.contains("presentasi"));
-document.addEventListener("keydown", e => { if (e.key === "Escape" && $("app").classList.contains("presentasi")) presentasi(false); });
-
-$("btnMalam").onclick = () => { const on = document.querySelector(".mapwrap").classList.toggle("malam"); $("btnMalam").classList.toggle("aktif", on); $("btnMalam").setAttribute("aria-pressed", on); };
-$("btnAlur").onclick = () => Anim.alur();
+$("btnMalam").onclick = () => { const on = document.querySelector(".mapwrap").classList.toggle("malam"); document.body.classList.toggle("malam", on); Efek.tema(on); $("btnMalam").classList.toggle("aktif", on); $("btnMalam").setAttribute("aria-pressed", on); };
 function togglePanel() {
   const t = $("app").classList.toggle("tutup");
   $("btnPanel").setAttribute("aria-expanded", !t);
@@ -223,4 +206,5 @@ function togglePanel() {
 }
 $("btnPanel").onclick = togglePanel;
 document.addEventListener("keydown", e => { if (e.key.toLowerCase() === "p" && !e.ctrlKey && !e.metaKey && !e.altKey && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !$("intro")) togglePanel(); });
-chips(); muat(); Cuaca.init(render); Efek.intro(); Anim.intro(); if (!$("intro")) Anim.masuk();
+chips(); muat(true); setInterval(() => { if (!document.hidden) muat(false); }, CFG.REFRESH_MS || 30000);
+Cuaca.init(render); Efek.intro(); Anim.intro(); if (!$("intro")) Anim.masuk();

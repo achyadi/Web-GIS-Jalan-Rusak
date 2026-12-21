@@ -6,8 +6,8 @@ const CFG = {
   ENTRY_LNG: "entry.110627094",
   // Google Sheets yang dipublikasikan sebagai CSV (opsional). Kolom: lat,lng,tingkat,ruas,jenis,status
   SHEET_CSV: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ_V2UDKb94GyXEW-Z7soQDed842weNCyzY1YLjosRqtQpgiH3ejr3S_5jrbmZQ2lxAd06kTscmmFrR/pub?gid=0&single=true&output=csv",
-  // Interval tur otomatis (milidetik)
-  TUR_MS: 6000,
+  // Seberapa sering peta membaca ulang Google Sheets (milidetik)
+  REFRESH_MS: 30000,
   // Titik cuaca (Open-Meteo, gratis tanpa API key)
   CUACA: {lat: -6.20, lng: 106.58}
 };

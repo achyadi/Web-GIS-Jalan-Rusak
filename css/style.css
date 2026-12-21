@@ -150,3 +150,69 @@ dialog.lebar{width:min(980px,94vw)}
   .tools{left:64px}
 }
 @media(prefers-reduced-motion:reduce){.panel,.app,.panelBtn svg,.bmItem,.bmToggle{transition:none!important}}
+.popup button{margin-right:6px}
+.popup button.tolak{background:#fff;color:#A83232;border:1px solid #D9A3A3}
+
+/* Muncul halus saat di-scroll dan transisi dialog */
+.rv{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.rv.rv-in{opacity:1;transform:none}
+dialog{opacity:0;transform:translateY(12px) scale(.98);transition:opacity .25s,transform .25s,overlay .25s allow-discrete,display .25s allow-discrete}
+dialog[open]{opacity:1;transform:none}
+@starting-style{dialog[open]{opacity:0;transform:translateY(12px) scale(.98)}}
+dialog::backdrop{opacity:0;transition:opacity .25s,overlay .25s allow-discrete,display .25s allow-discrete}
+dialog[open]::backdrop{opacity:1}
+@starting-style{dialog[open]::backdrop{opacity:0}}
+
+/* Landing */
+.introBar{position:absolute;z-index:3;top:24px;left:min(8vw,90px);right:min(8vw,90px);display:flex;justify-content:space-between;align-items:center;color:#fff;font-size:13px;text-shadow:0 1px 10px rgba(0,0,0,.5)}
+.introLogo{display:flex;align-items:center;gap:10px;font:600 14px Poppins,sans-serif}
+.introMeta{color:#CFE3D9}
+.introTeks{z-index:3}
+.introTeks h1 .w.ac{color:var(--kuning)}
+.introZona{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.introZona span{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.32);border-radius:999px;padding:5px 12px;font-size:12.5px;color:#fff;background:rgba(8,30,22,.4);text-shadow:none}
+.introZona i{width:9px;height:9px;border-radius:50%}
+@media(max-width:700px){.introMeta{display:none}}
+
+/* Landing: tirai gelap tipis di kiri supaya teks selalu terbaca */
+.intro::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(8,30,22,.74) 0%,rgba(8,30,22,.4) 34%,transparent 58%)}
+@media(max-width:900px){.intro::before{background:linear-gradient(90deg,rgba(8,30,22,.8),rgba(8,30,22,.5))}}
+
+/* Mode malam: sidebar, peta, popup, dan dialog ikut gelap */
+.malam,.malam .panel,.malam dialog,.malam select{color-scheme:dark}
+body.malam{background:#0B1210}
+.malam .panel{background:#0F1714;border-right-color:#24312B;color:#DCE6E1}
+.malam .head{background:#0A2A20;border-bottom:1px solid #1F3A30}
+.malam .sec{border-bottom-color:#24312B}
+.malam .sec h2,.malam .sub,.malam .cuacaNow .suhu,.malam dialog h2,.malam .popup b,.malam .bmItem em{color:#8FD6B2}
+.malam .lapor{background:#121C18}
+.malam .note,.malam .daftar h2 span,.malam #daftar small,.malam .cuacaNow small{color:#9BAAA3}
+.malam .stat,.malam .cuacaNow,.malam .bars{background:#1A2520}
+.malam .cari input,.malam dialog input,.malam dialog select{background:#17211D;color:#E4ECE8;border-color:#2D3A35}
+.malam .cari input::placeholder{color:#7C8B84}
+.malam .wil button,.malam .chip{background:#17211D;border-color:#2D3A35;color:#DCE6E1}
+.malam .wil button:hover,.malam #daftar li button:hover{border-color:#4FB98A}
+.malam .chip i{background:#9BAAA3}
+.malam .chip[aria-pressed=true]{background:#1B7A57;border-color:#1B7A57;color:#fff}
+.malam .btn.utama{background:#1B7A57}
+.malam .btn.utama:disabled{background:#2C3A34;color:#76847D}
+.malam .btn.kedua{background:transparent;color:#8FD6B2;border-color:#3F6E59}
+.malam .coord code{background:#17211D;border-color:#2D3A35;color:#E4ECE8}
+.malam #daftar li button{background:#17211D;border-color:#2D3A35;color:#DCE6E1}
+.malam .tools select,.malam .btn.tool,.malam .panelBtn{background:#121C18;color:#8FD6B2;border-color:#3F6E59}
+.malam .btn.tool.aktif,.malam .btn.tool[aria-pressed=true]{background:#1B7A57;color:#fff;border-color:#1B7A57}
+.malam .bmItem{background:#121C18;border-color:#2D3A35}
+.malam .bmItem[aria-pressed=true]{border-color:#4FB98A}
+.malam .bmToggle{border-color:#121C18}
+.malam .leaflet-popup-content-wrapper,.malam .leaflet-popup-tip{background:#17211D;color:#E4ECE8}
+.malam .popup button{background:#1B7A57}
+.malam .popup button.tolak{background:transparent;color:#F09A9A;border-color:#7A3C3C}
+.malam .leaflet-bar a{background:#17211D;color:#E4ECE8;border-bottom-color:#2D3A35}
+.malam .leaflet-bar a:hover{background:#1F2D27}
+.malam .leaflet-control-attribution{background:rgba(15,23,20,.82)!important;color:#9BAAA3}
+.malam .leaflet-control-attribution a{color:#8FD6B2}
+.malam .leaflet-control-scale-line{background:rgba(15,23,20,.8);color:#DCE6E1;border-color:#9BAAA3}
+.malam dialog{background:#121C18;color:#E4ECE8}
+.malam dialog::backdrop{background:rgba(0,0,0,.66)}
+.malam .qr{background:#fff;padding:12px;border-radius:12px}
+.panel,.sec,.head,.stat,.cuacaNow,.chip,.wil button,.cari input,#daftar li button,.btn{transition:background-color .35s,color .35s,border-color .35s}
